@@ -1,0 +1,231 @@
+<!DOCTYPE html><html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Bulmaca → Sürpriz 💌</title>
+  <meta name="color-scheme" content="dark" />
+  <style>
+    :root{ --bg:#0b0f14; --card:#121822; --muted:#8a95a7; --accent:#f6c90e; --ok:#2ecc71; --warn:#ff7675; }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial;
+      background:radial-gradient(1200px 800px at 50% -10%, #12182622, transparent), var(--bg);
+      color:#eaf0ff; display:flex; align-items:center; justify-content:center; padding:14px;
+    }
+    .app{ width:min(860px, 94vw); background:linear-gradient(180deg, #0f1520, #0b111a);
+      border:1px solid #1c2635; border-radius:20px; padding:22px 18px; box-shadow:0 12px 40px #0008; position:relative; overflow:hidden }
+    header{display:flex; align-items:center; gap:12px; margin-bottom:6px}
+    .dot{width:10px; height:10px; border-radius:50%; background:var(--accent); box-shadow:0 0 16px var(--accent)}
+    h1{font-size:20px; margin:0; letter-spacing:.3px}
+    p.lead{margin:.25rem 0 1rem; color:var(--muted); font-size:14px}.card{ background:var(--card); border:1px solid #1e2b3d; border-radius:16px; padding:16px; margin:10px 0 14px; position:relative }
+label{font-size:13px; color:#c8d3ea}
+.row{display:flex; gap:10px; margin-top:8px}
+input[type="text"]{ flex:1; background:#0c141f; border:1px solid #243349; color:#eaf0ff; padding:12px 14px; border-radius:12px; font-size:16px; outline:none }
+input::placeholder{color:#6b7486}
+
+button{ appearance:none; border:none; cursor:pointer; font-weight:600; padding:12px 16px; border-radius:12px; font-size:16px;
+  background:linear-gradient(180deg, #1b2332, #121a27); color:#dfe7ff; border:1px solid #26344a; transition:.15s ease }
+button:active{ transform: translateY(1px)}
+.accent{ color:#151515; background:var(--accent); border-color:#d8b90d }
+.accent:disabled{ background:#665a0a; border-color:#5c5209; color:#eae1b0; opacity:.85 }
+.ghost{ background:transparent }
+.status{ font-size:13px; margin-top:8px }
+.ok{ color:var(--ok)} .warn{ color:var(--warn)}
+
+.msgMini{ margin-top:10px; padding:12px; border-radius:12px; background:#0e1522; border:1px solid #223047; color:#d9e5ff; font-size:14px }
+
+/* Final mesaj */
+.final{ text-align:center; padding:18px 10px }
+.type{ font-size:28px; line-height:1.35; font-weight:800; color:var(--accent); text-shadow:0 0 24px #f6c90e33 }
+.sub{ color:#c8d3ea; margin-top:10px; font-size:15px }
+
+/* İlerleme */
+.progress{ display:flex; gap:6px; margin:8px 0 6px }
+.step{ flex:1; height:6px; background:#101826; border-radius:999px; overflow:hidden }
+.step>i{ display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--accent),#ffd84a); box-shadow:0 0 16px #f6c90e66 inset }
+
+/* Konfeti kalpler */
+.confetti{ position:absolute; inset:0; pointer-events:none; overflow:hidden }
+.heart{ position:absolute; font-size:18px; animation: float 3.8s linear forwards; filter: drop-shadow(0 3px 6px #0008)}
+@keyframes float{ 0%{ transform: translateY(110%) rotate(0deg); opacity:0 } 10%{ opacity:1 } 100%{ transform: translateY(-120%) rotate(360deg); opacity:0 } }
+
+@media (max-width:420px){ h1{font-size:18px} .type{font-size:24px} }
+:focus-visible{ outline:2px solid var(--accent); outline-offset:2px }
+
+  </style>
+</head>
+<body>
+  <main class="app" aria-live="polite">
+    <header>
+      <span class="dot" aria-hidden="true"></span>
+      <h1>Bulmaca → Sürpriz 💌</h1>
+    </header>
+    <p class="lead">Her bulmaca bir mesaj açar. En sonda büyük sürpriz var ✨</p><div class="progress" aria-hidden="true">
+  <div class="step"><i id="p0"></i></div>
+  <div class="step"><i id="p1"></i></div>
+  <div class="step"><i id="p2"></i></div>
+  <div class="step"><i id="p3"></i></div>
+</div>
+
+<section class="card" id="puzzle">
+  <label id="prompt" for="answer">…</label>
+  <div class="row">
+    <input id="answer" type="text" inputmode="text" autocomplete="off" placeholder="cevabı yaz…" aria-describedby="status" />
+    <button id="checkBtn">Kontrol</button>
+  </div>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+  <div id="miniMsg" class="msgMini" hidden></div>
+  <div class="row" style="justify-content:space-between; gap:8px; margin-top:10px">
+    <button id="prevBtn" class="ghost">← Geri</button>
+    <button id="nextBtn" class="accent" disabled>Devam →</button>
+  </div>
+</section>
+
+<section class="card" id="final" hidden>
+  <div class="final">
+    <div class="type" id="typeTarget">Senin gibi biri bu dünyaya güzellik katar.</div>
+    <div class="sub">— küçük bir tebessüm, büyük bir fark yaratır</div>
+    <div class="row" style="justify-content:center; margin-top:14px">
+      <button id="copyBtn">Mesajı Kopyala</button>
+    </div>
+  </div>
+</section>
+
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+  </main>  <script>
+    // ——— İçerik ———
+    const STAGES = [
+      {
+        prompt: "Harfleri sırala: t, u, m, u → hangi anlamlı kelime?",
+        answer: "umut",
+        msg: "Ufacık bir umut, koca bir günü değiştirebilir."
+      },
+      {
+        prompt: "Eksik harfleri tamamla: k _ l p",
+        answer: "kalp",
+        msg: "Nazik bir kalp, en güçlü dildir."
+      },
+      {
+        prompt: "İpucu: Gece parlayan… (6 harf)",
+        answer: "yıldız",
+        msg: "Gülümsemen, karanlığa asılan bir yıldız gibi."
+      }
+    ];
+
+    const FINAL_TEXT = "Senin gibi biri bu dünyaya güzellik katar.";
+
+    // ——— Elemanlar ———
+    const promptEl = document.getElementById('prompt');
+    const input = document.getElementById('answer');
+    const checkBtn = document.getElementById('checkBtn');
+    const statusEl = document.getElementById('status');
+    const miniMsg = document.getElementById('miniMsg');
+    const nextBtn = document.getElementById('nextBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const puzzleSec = document.getElementById('puzzle');
+    const finalSec = document.getElementById('final');
+    const copyBtn = document.getElementById('copyBtn');
+    const typeTarget = document.getElementById('typeTarget');
+    const confetti = document.getElementById('confetti');
+
+    // ——— İlerleme barı ———
+    const p0 = document.getElementById('p0');
+    const p1 = document.getElementById('p1');
+    const p2 = document.getElementById('p2');
+    const p3 = document.getElementById('p3');
+
+    let step = 0; // 0..STAGES.length
+    let solved = [false,false,false];
+
+    // ——— Yardımcılar ———
+    function toLowerTR(s){
+      return s.trim().toLocaleLowerCase('tr-TR')
+        .replaceAll('ğ','g').replaceAll('ü','u').replaceAll('ş','s')
+        .replaceAll('ı','i').replaceAll('ö','o').replaceAll('ç','c');
+    }
+
+    function setStatus(text, ok){
+      statusEl.textContent = text || '';
+      statusEl.className = 'status ' + (ok ? 'ok' : 'warn');
+    }
+
+    function updateUI(){
+      // İlerleme barı
+      p0.style.width = (step>0?100:0)+"%";
+      p1.style.width = (step>1?100:0)+"%";
+      p2.style.width = (step>2?100:0)+"%";
+      p3.style.width = (step>3?100:0)+"%";
+
+      if(step < STAGES.length){
+        const s = STAGES[step];
+        promptEl.textContent = s.prompt;
+        puzzleSec.hidden = false; finalSec.hidden = true;
+        input.value = ''; input.focus();
+        miniMsg.hidden = !solved[step];
+        miniMsg.textContent = solved[step] ? s.msg : '';
+        nextBtn.disabled = !solved[step];
+        prevBtn.disabled = (step===0);
+      } else {
+        puzzleSec.hidden = true; finalSec.hidden = false;
+        typeWriter(typeTarget, FINAL_TEXT, 18);
+        dropHearts(54); // büyük final
+      }
+    }
+
+    function typeWriter(el, text, speed=24){
+      el.textContent = '';
+      let i = 0; const t = setInterval(()=>{ el.textContent += text[i++] || ''; if(i>text.length){ clearInterval(t);} }, speed);
+    }
+
+    function dropHearts(count=28){
+      const emojis = ['❤','💛','💖','💘','💝','💗'];
+      for(let i=0;i<count;i++){
+        const span = document.createElement('span');
+        span.className='heart';
+        span.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+        span.style.left = Math.random()*100 + '%';
+        span.style.fontSize = (14 + Math.random()*22) + 'px';
+        span.style.animationDuration = (3 + Math.random()*2.5) + 's';
+        span.style.animationDelay = (Math.random()*1.5) + 's';
+        confetti.appendChild(span);
+        setTimeout(()=> span.remove(), 7000);
+      }
+    }
+
+    // ——— Olaylar ———
+    checkBtn.addEventListener('click', ()=>{
+      const s = STAGES[step];
+      const val = toLowerTR(input.value);
+      const ans = toLowerTR(s.answer);
+      if(!val){ setStatus('Önce bir şey yaz 😊', false); return; }
+      if(val === ans){
+        setStatus('Doğru! Mesaj açıldı.', true);
+        solved[step] = true;
+        miniMsg.hidden = false; miniMsg.textContent = s.msg;
+        nextBtn.disabled = false; nextBtn.focus();
+        dropHearts(14); // küçük kutlama
+      } else {
+        setStatus('Henüz tam değil. Küçük harf ve Türkçe karakterlere dikkat 😉', false);
+      }
+    });
+
+    input.addEventListener('keydown', (e)=>{ if(e.key==='Enter') checkBtn.click(); });
+    nextBtn.addEventListener('click', ()=>{ if(step<STAGES.length){ step++; updateUI(); }});
+    prevBtn.addEventListener('click', ()=>{ if(step>0){ step--; updateUI(); }});
+
+    // Final: kopyala
+    if(copyBtn){
+      copyBtn.addEventListener('click', async ()=>{
+        const text = typeTarget.textContent.trim();
+        try{ await navigator.clipboard.writeText(text); copyBtn.textContent = 'Kopyalandı ✓'; setTimeout(()=> copyBtn.textContent='Mesajı Kopyala', 1600);}catch(err){
+          const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); copyBtn.textContent='Kopyalandı ✓'; setTimeout(()=> copyBtn.textContent='Mesajı Kopyala',1600);
+        }
+      });
+    }
+
+    // Başlat
+    updateUI();
+  </script></body>
+</html>
